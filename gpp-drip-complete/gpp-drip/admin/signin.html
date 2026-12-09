@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign in — GPP Drip Admin</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Chonburi&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="gate">
+  <h1>GPP <span class="gold">Admin</span></h1>
+  <form id="f" class="box">
+    <input name="email" type="email" placeholder="Email" required autocomplete="email">
+    <input name="password" type="password" placeholder="Password" required autocomplete="current-password">
+    <button class="btn" style="width:100%">Sign in</button>
+    <p id="err" class="err"></p>
+  </form>
+</div>
+<script type="module">
+import { sb } from './js/utils.js';
+const { data: { session } } = await sb.auth.getSession();
+if (session) location.replace('index.html');
+document.getElementById('f').onsubmit = async e => {
+  e.preventDefault();
+  const f = Object.fromEntries(new FormData(e.target)), err = document.getElementById('err');
+  err.textContent = '';
+  const { error } = await sb.auth.signInWithPassword({ email: f.email, password: f.password });
+  if (error) { err.textContent = error.message; return; }
+  location.replace('index.html');
+};
+</script>
+</body>
+</html>
